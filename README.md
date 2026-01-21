@@ -7,6 +7,73 @@
   </a>
 </p>
 
+# How to run CVAT
+Refer to [Installation guide for CVAT with automatic annotation](https://docs.cvat.ai/docs/administration/community/advanced/installation_automatic_annotation/)
+
+## Install Homebrew
+### Check if Homebrew is installed
+```bash
+brew --version
+```
+
+### Install Homebrew if not installed
+Refer to [brew official site](https://brew.sh/)
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+## Install docker desktop
+
+### Install docker desktop
+- Go to [docker official site](https://docs.docker.com/desktop/setup/install/mac-install/) and install docker desktop for mac apple silicon(arm64)
+- Start docker desktop application
+
+### Check if docker desktop is installed
+```bash
+docker --version
+```
+
+### Raise the memory limit of docker desktop
+- Open docker desktop application
+- Go to Preferences
+- Go to Resources
+- Go to Memory limit
+- Set the memory to 16GB
+
+## Install nuclio
+```bash
+curl -OL https://github.com/nuclio/nuclio/releases/download/1.15.9/nuctl-1.15.9-darwin-arm64
+chmod +x nuctl-1.15.9-darwin-arm64
+sudo ln -sf $(pwd)/nuctl-1.15.9-darwin-arm64 /usr/local/bin/nuctl
+```
+
+## Install and run CVAT
+```bash
+brew install bash
+git clone git@github.com:s-kuma-11/cvat.git
+
+cd cvat
+git switch shu/fix
+
+docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up -d
+docker build --platform linux/amd64 -t cvat.openvino.base serverless/openvino/base --no-cache
+/opt/homebrew/bin/bash serverless/deploy_cpu.sh serverless/pytorch/facebookresearch/sam/
+
+# If you want to use YOLOv7, run the following command
+# /opt/homebrew/bin/bash serverless/deploy_cpu.sh serverless/onnx/WongKinYiu/yolov7
+
+docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up
+```
+
+## Access to CVAT
+- Access to http://localhost:8080 on the browser
+
+
+## Stop CVAT
+```bash
+docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml down
+```
+
 # Computer Vision Annotation Tool (CVAT)
 
 [![CI][ci-img]][ci-url]
@@ -153,34 +220,34 @@ For more information about the supported formats, see:
 
 | Annotation format                                                                                | Import | Export |
 | ------------------------------------------------------------------------------------------------ | ------ | ------ |
-| [CVAT for images](https://docs.cvat.ai/docs/manual/advanced/xml_format/#annotation)              | ✔️     | ✔️     |
-| [CVAT for a video](https://docs.cvat.ai/docs/manual/advanced/xml_format/#interpolation)          | ✔️     | ✔️     |
-| [Datumaro](https://github.com/cvat-ai/datumaro)                                                  | ✔️     | ✔️     |
-| [PASCAL VOC](http://host.robots.ox.ac.uk/pascal/VOC/)                                            | ✔️     | ✔️     |
-| Segmentation masks from [PASCAL VOC](http://host.robots.ox.ac.uk/pascal/VOC/)                    | ✔️     | ✔️     |
-| [YOLO](https://pjreddie.com/darknet/yolo/)                                                       | ✔️     | ✔️     |
-| [MS COCO Object Detection](http://cocodataset.org/#format-data)                                  | ✔️     | ✔️     |
-| [MS COCO Keypoints Detection](http://cocodataset.org/#format-data)                               | ✔️     | ✔️     |
-| [MOT](https://motchallenge.net/)                                                                 | ✔️     | ✔️     |
-| [MOTS PNG](https://www.vision.rwth-aachen.de/page/mots)                                          | ✔️     | ✔️     |
-| [LabelMe 3.0](http://labelme.csail.mit.edu/Release3.0)                                           | ✔️     | ✔️     |
-| [ImageNet](http://www.image-net.org)                                                             | ✔️     | ✔️     |
-| [CamVid](http://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/)                             | ✔️     | ✔️     |
-| [WIDER Face](http://shuoyang1213.me/WIDERFACE/)                                                  | ✔️     | ✔️     |
-| [VGGFace2](https://github.com/ox-vgg/vgg_face2)                                                  | ✔️     | ✔️     |
-| [Market-1501](https://www.aitribune.com/dataset/2018051063)                                      | ✔️     | ✔️     |
-| [ICDAR13/15](https://rrc.cvc.uab.es/?ch=2)                                                       | ✔️     | ✔️     |
-| [Open Images V6](https://storage.googleapis.com/openimages/web/index.html)                       | ✔️     | ✔️     |
-| [Cityscapes](https://www.cityscapes-dataset.com/login/)                                          | ✔️     | ✔️     |
-| [KITTI](http://www.cvlibs.net/datasets/kitti/)                                                   | ✔️     | ✔️     |
-| [Kitti Raw Format](https://www.cvlibs.net/datasets/kitti/raw_data.php)                           | ✔️     | ✔️     |
-| [LFW](http://vis-www.cs.umass.edu/lfw/)                                                          | ✔️     | ✔️     |
-| [Supervisely Point Cloud Format](https://docs.supervise.ly/data-organization/00_ann_format_navi) | ✔️     | ✔️     |
-| [Ultralytics YOLO Detection](https://docs.ultralytics.com/datasets/detect/)                      | ✔️     | ✔️     |
-| [Ultralytics YOLO Oriented Bounding Boxes](https://docs.ultralytics.com/datasets/obb/)           | ✔️     | ✔️     |
-| [Ultralytics YOLO Segmentation](https://docs.ultralytics.com/datasets/segment/)                  | ✔️     | ✔️     |
-| [Ultralytics YOLO Pose](https://docs.ultralytics.com/datasets/pose/)                             | ✔️     | ✔️     |
-| [Ultralytics YOLO Classification](https://docs.ultralytics.com/datasets/classify/)               | ✔️     | ✔️     |
+| [CVAT for images](https://docs.cvat.ai/docs/manual/advanced/xml_format/#annotation)              | ✔️      | ✔️      |
+| [CVAT for a video](https://docs.cvat.ai/docs/manual/advanced/xml_format/#interpolation)          | ✔️      | ✔️      |
+| [Datumaro](https://github.com/cvat-ai/datumaro)                                                  | ✔️      | ✔️      |
+| [PASCAL VOC](http://host.robots.ox.ac.uk/pascal/VOC/)                                            | ✔️      | ✔️      |
+| Segmentation masks from [PASCAL VOC](http://host.robots.ox.ac.uk/pascal/VOC/)                    | ✔️      | ✔️      |
+| [YOLO](https://pjreddie.com/darknet/yolo/)                                                       | ✔️      | ✔️      |
+| [MS COCO Object Detection](http://cocodataset.org/#format-data)                                  | ✔️      | ✔️      |
+| [MS COCO Keypoints Detection](http://cocodataset.org/#format-data)                               | ✔️      | ✔️      |
+| [MOT](https://motchallenge.net/)                                                                 | ✔️      | ✔️      |
+| [MOTS PNG](https://www.vision.rwth-aachen.de/page/mots)                                          | ✔️      | ✔️      |
+| [LabelMe 3.0](http://labelme.csail.mit.edu/Release3.0)                                           | ✔️      | ✔️      |
+| [ImageNet](http://www.image-net.org)                                                             | ✔️      | ✔️      |
+| [CamVid](http://mi.eng.cam.ac.uk/research/projects/VideoRec/CamVid/)                             | ✔️      | ✔️      |
+| [WIDER Face](http://shuoyang1213.me/WIDERFACE/)                                                  | ✔️      | ✔️      |
+| [VGGFace2](https://github.com/ox-vgg/vgg_face2)                                                  | ✔️      | ✔️      |
+| [Market-1501](https://www.aitribune.com/dataset/2018051063)                                      | ✔️      | ✔️      |
+| [ICDAR13/15](https://rrc.cvc.uab.es/?ch=2)                                                       | ✔️      | ✔️      |
+| [Open Images V6](https://storage.googleapis.com/openimages/web/index.html)                       | ✔️      | ✔️      |
+| [Cityscapes](https://www.cityscapes-dataset.com/login/)                                          | ✔️      | ✔️      |
+| [KITTI](http://www.cvlibs.net/datasets/kitti/)                                                   | ✔️      | ✔️      |
+| [Kitti Raw Format](https://www.cvlibs.net/datasets/kitti/raw_data.php)                           | ✔️      | ✔️      |
+| [LFW](http://vis-www.cs.umass.edu/lfw/)                                                          | ✔️      | ✔️      |
+| [Supervisely Point Cloud Format](https://docs.supervise.ly/data-organization/00_ann_format_navi) | ✔️      | ✔️      |
+| [Ultralytics YOLO Detection](https://docs.ultralytics.com/datasets/detect/)                      | ✔️      | ✔️      |
+| [Ultralytics YOLO Oriented Bounding Boxes](https://docs.ultralytics.com/datasets/obb/)           | ✔️      | ✔️      |
+| [Ultralytics YOLO Segmentation](https://docs.ultralytics.com/datasets/segment/)                  | ✔️      | ✔️      |
+| [Ultralytics YOLO Pose](https://docs.ultralytics.com/datasets/pose/)                             | ✔️      | ✔️      |
+| [Ultralytics YOLO Classification](https://docs.ultralytics.com/datasets/classify/)               | ✔️      | ✔️      |
 
 <!--lint enable maximum-line-length-->
 
@@ -193,21 +260,21 @@ up to 10x. Here is a list of the algorithms we support, and the platforms they c
 
 | Name                                                                                                    | Type       | Framework  | CPU | GPU |
 | ------------------------------------------------------------------------------------------------------- | ---------- | ---------- | --- | --- |
-| [Segment Anything](/serverless/pytorch/facebookresearch/sam/nuclio/)                                    | interactor | PyTorch    | ✔️  | ✔️  |
-| [Deep Extreme Cut](/serverless/openvino/dextr/nuclio)                                                   | interactor | OpenVINO   | ✔️  |     |
-| [Faster RCNN](/serverless/openvino/omz/public/faster_rcnn_inception_resnet_v2_atrous_coco/nuclio)       | detector   | OpenVINO   | ✔️  |     |
-| [Mask RCNN](/serverless/openvino/omz/public/mask_rcnn_inception_resnet_v2_atrous_coco/nuclio)           | detector   | OpenVINO   | ✔️  |     |
-| [YOLO v3](/serverless/openvino/omz/public/yolo-v3-tf/nuclio)                                            | detector   | OpenVINO   | ✔️  |     |
-| [YOLO v7](/serverless/onnx/WongKinYiu/yolov7/nuclio)                                                    | detector   | ONNX       | ✔️  | ✔️  |
-| [Object reidentification](/serverless/openvino/omz/intel/person-reidentification-retail-0277/nuclio)    | reid       | OpenVINO   | ✔️  |     |
-| [Semantic segmentation for ADAS](/serverless/openvino/omz/intel/semantic-segmentation-adas-0001/nuclio) | detector   | OpenVINO   | ✔️  |     |
-| [Text detection v4](/serverless/openvino/omz/intel/text-detection-0004/nuclio)                          | detector   | OpenVINO   | ✔️  |     |
-| [SiamMask](/serverless/pytorch/foolwood/siammask/nuclio)                                                | tracker    | PyTorch    | ✔️  | ✔️  |
-| [TransT](/serverless/pytorch/dschoerk/transt/nuclio)                                                    | tracker    | PyTorch    | ✔️  | ✔️  |
-| [Inside-Outside Guidance](/serverless/pytorch/shiyinzhang/iog/nuclio)                                   | interactor | PyTorch    | ✔️  |     |
-| [Faster RCNN](/serverless/tensorflow/faster_rcnn_inception_v2_coco/nuclio)                              | detector   | TensorFlow | ✔️  | ✔️  |
-| [RetinaNet](serverless/pytorch/facebookresearch/detectron2/retinanet_r101/nuclio)                       | detector   | PyTorch    | ✔️  | ✔️  |
-| [Face Detection](/serverless/openvino/omz/intel/face-detection-0205/nuclio)                             | detector   | OpenVINO   | ✔️  |     |
+| [Segment Anything](/serverless/pytorch/facebookresearch/sam/nuclio/)                                    | interactor | PyTorch    | ✔️   | ✔️   |
+| [Deep Extreme Cut](/serverless/openvino/dextr/nuclio)                                                   | interactor | OpenVINO   | ✔️   |     |
+| [Faster RCNN](/serverless/openvino/omz/public/faster_rcnn_inception_resnet_v2_atrous_coco/nuclio)       | detector   | OpenVINO   | ✔️   |     |
+| [Mask RCNN](/serverless/openvino/omz/public/mask_rcnn_inception_resnet_v2_atrous_coco/nuclio)           | detector   | OpenVINO   | ✔️   |     |
+| [YOLO v3](/serverless/openvino/omz/public/yolo-v3-tf/nuclio)                                            | detector   | OpenVINO   | ✔️   |     |
+| [YOLO v7](/serverless/onnx/WongKinYiu/yolov7/nuclio)                                                    | detector   | ONNX       | ✔️   | ✔️   |
+| [Object reidentification](/serverless/openvino/omz/intel/person-reidentification-retail-0277/nuclio)    | reid       | OpenVINO   | ✔️   |     |
+| [Semantic segmentation for ADAS](/serverless/openvino/omz/intel/semantic-segmentation-adas-0001/nuclio) | detector   | OpenVINO   | ✔️   |     |
+| [Text detection v4](/serverless/openvino/omz/intel/text-detection-0004/nuclio)                          | detector   | OpenVINO   | ✔️   |     |
+| [SiamMask](/serverless/pytorch/foolwood/siammask/nuclio)                                                | tracker    | PyTorch    | ✔️   | ✔️   |
+| [TransT](/serverless/pytorch/dschoerk/transt/nuclio)                                                    | tracker    | PyTorch    | ✔️   | ✔️   |
+| [Inside-Outside Guidance](/serverless/pytorch/shiyinzhang/iog/nuclio)                                   | interactor | PyTorch    | ✔️   |     |
+| [Faster RCNN](/serverless/tensorflow/faster_rcnn_inception_v2_coco/nuclio)                              | detector   | TensorFlow | ✔️   | ✔️   |
+| [RetinaNet](serverless/pytorch/facebookresearch/detectron2/retinanet_r101/nuclio)                       | detector   | PyTorch    | ✔️   | ✔️   |
+| [Face Detection](/serverless/openvino/omz/intel/face-detection-0205/nuclio)                             | detector   | OpenVINO   | ✔️   |     |
 
 <!--lint enable maximum-line-length-->
 
