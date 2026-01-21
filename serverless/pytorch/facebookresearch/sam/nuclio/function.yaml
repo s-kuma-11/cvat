@@ -27,7 +27,7 @@ spec:
 
   build:
     image: cvat.pth.facebookresearch.sam.vit_h
-    baseImage: ubuntu:22.04
+    baseImage: cvat.openvino.base
 
     directives:
       preCopy:
@@ -57,6 +57,7 @@ spec:
       workerAvailabilityTimeoutMilliseconds: 10000
       attributes:
         maxRequestBodySize: 33554432 # 32MB
+        port: 32769
 
   platform:
     attributes:
