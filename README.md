@@ -20,24 +20,26 @@ brew --version
 Refer to [brew official site](https://brew.sh/)
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Close and reopen the terminal
 ```
 
-## Install docker desktop
+## Install rancher desktop
 
-### Install docker desktop
-- Go to [docker official site](https://docs.docker.com/desktop/setup/install/mac-install/) and install docker desktop for mac apple silicon(arm64)
-- Start docker desktop application
+### Install rancher desktop
+- Go to [rancher desktop official site](https://rancherdesktop.io/) and install rancher desktop for mac apple silicon(arm64)
+- Start rancher desktop application
 
-### Check if docker desktop is installed
+### Check if rancher desktop is installed
 ```bash
 docker --version
 ```
 
-### Raise the memory limit of docker desktop
-- Open docker desktop application
+### Raise the memory limit of rancher desktop
+- Open rancher desktop application
 - Go to Preferences
-- Go to Resources
-- Go to Memory limit
+- Go to Virtual Machine
+- Go to Memory
 - Set the memory to 16GB
 
 ## Install nuclio
@@ -47,7 +49,7 @@ chmod +x nuctl-1.15.9-darwin-arm64
 sudo ln -sf $(pwd)/nuctl-1.15.9-darwin-arm64 /usr/local/bin/nuctl
 ```
 
-## Install and run CVAT
+## Install CVAT with SAM
 ```bash
 brew install bash
 git clone git@github.com:s-kuma-11/cvat.git
@@ -56,12 +58,24 @@ cd cvat
 git switch shu/fix
 
 docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up -d
-docker build --platform linux/amd64 -t cvat.openvino.base serverless/openvino/base --no-cache
+# docker build --platform linux/amd64 -t cvat.openvino.base serverless/openvino/base --no-cache
 /opt/homebrew/bin/bash serverless/deploy_cpu.sh serverless/pytorch/facebookresearch/sam/
 
 # If you want to use YOLOv7, run the following command
 # /opt/homebrew/bin/bash serverless/deploy_cpu.sh serverless/onnx/WongKinYiu/yolov7
+```
 
+### Check if SAM is available in CVAT
+```bash
+nuctl get functions
+
+# Expected output
+#  NAMESPACE | NAME                           | PROJECT | STATE | REPLICAS | NODE PORT
+#  nuclio    | pth-facebookresearch-sam-vit-h | cvat    | ready | 1/1      | 32769
+```
+
+## Run CVAT
+```bash
 docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml up
 ```
 
@@ -73,6 +87,13 @@ docker compose -f docker-compose.yml -f components/serverless/docker-compose.ser
 ```bash
 docker compose -f docker-compose.yml -f components/serverless/docker-compose.serverless.yml down
 ```
+
+## Reset Commands
+```bash
+nuctl delete function -f pth-facebookresearch-sam-vit-h
+docker builder prune -a
+```
+
 
 # Computer Vision Annotation Tool (CVAT)
 
